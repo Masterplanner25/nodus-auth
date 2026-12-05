@@ -90,8 +90,10 @@ ring.rotate(key_v2)  # tokens signed with key_v1 still verify for 24 hours
 payload = decode_access_token(token, settings=settings, key_ring=ring)  # OK
 ```
 
-`decode_access_token` tries the active key first, then any keys within their
-grace period. Tokens outside their grace window raise `InvalidTokenError`.
+`decode_access_token` tries the active key first, then the previous key while
+it is inside its grace window. The ring holds two keys: a second `rotate()`
+drops the oldest. A token signed with a key that is no longer in the ring
+raises `InvalidTokenError`.
 
 ---
 
@@ -117,7 +119,9 @@ raw_key, key_hash = generate_key()
 assert hash_key(raw_key) == key_hash
 ```
 
-`generate_key()` uses `secrets.token_urlsafe`. The raw key is never stored;
+`generate_key()` returns a raw key of the form `nodus_<token>`, where the token
+comes from `secrets.token_urlsafe(32)`; pass `prefix=` to change the prefix.
+The raw key is never stored;
 the SHA-256 hash is used for all comparisons.
 
 ---
@@ -136,8 +140,13 @@ assert principal.has_scope(Scopes.FLOW_EXECUTE)
 assert not principal.has_scope(Scopes.PLATFORM_ADMIN)
 ```
 
-`auth_type` is `"jwt"` or `"api_key"`. `Scopes` provides well-known constants:
-`MEMORY_READ`, `MEMORY_WRITE`, `FLOW_EXECUTE`, `FLOW_CREATE`, `PLATFORM_ADMIN`.
+`auth_type` is `"jwt"` or `"api_key"`. Only an `"api_key"` principal is
+scope-restricted: for `"jwt"`, `has_scope` always returns `True`. An `"api_key"`
+principal holding `Scopes.PLATFORM_ADMIN` passes every `has_scope` check.
+
+`Scopes` provides well-known constants: `FLOW_READ`, `FLOW_EXECUTE`,
+`MEMORY_READ`, `MEMORY_WRITE`, `AGENT_RUN`, `WEBHOOK_MANAGE`, `PLATFORM_ADMIN`,
+and `Scopes.ALL` listing all seven.
 
 ---
 
@@ -163,12 +172,21 @@ settings = AuthSettings(
 
 ```python
 from nodus_auth import parse_user_id, require_user_id, parse_user_ids
-import uuid
 
-parse_user_id("550e8400-e29b-41d4-a716-446655440000")  # → UUID
+parse_user_id("550e8400-e29b-41d4-a716-446655440000")  # → UUID('550e8400-...')
+parse_user_id("not-a-uuid")                             # → None
 parse_user_id(None)                                     # → None
-require_user_id("not-a-uuid")                           # raises ValueError
-parse_user_ids(["uid-1", "bad", "uid-2"])              # → [UUID, UUID]  (skips failures)
+
+try:
+    require_user_id("not-a-uuid")
+except ValueError as exc:
+    print(exc)                                          # user_id is required
+
+parse_user_ids([
+    "550e8400-e29b-41d4-a716-446655440000",
+    "bad",
+    "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
+])                                                      # → [UUID, UUID]  (skips failures)
 ```
 
 ---
