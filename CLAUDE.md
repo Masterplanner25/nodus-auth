@@ -1,0 +1,103 @@
+# nodus-auth — Claude instructions
+
+## What this is, and where it sits
+
+JWT issuance and verification with a rotating two-slot `KeyRing`, bcrypt password
+hashing, API-key generation and hashing, `AuthPrincipal`/`Scopes`, and Pydantic request
+schemas. Framework-free. Published to **PyPI** as `nodus-auth` (module `nodus_auth`).
+
+- It does **not** depend on `nodus-lang` and is **not** a registered dependent (it is not
+  in `tools/nodus_lang_dependents.json` in the language repo, `C:\dev\Coding Language`),
+  so no nodus-lang gate runs this suite.
+- **nodus-sdk depends on it** (`nodus-sdk[auth]`, floor `nodus-auth>=0.2.0`).
+  `NodusSDKRuntime.attach_auth()` loads it with `_require("nodus_auth", "KeyRing",
+  "AuthSettings")`, builds `KeyRing(active=secret)`, and reads
+  `AuthSettings.model_fields["SECRET_KEY"].default` to refuse the published default key.
+  So these must stay as they are: **`KeyRing` and `AuthSettings` exported from the package
+  root, `KeyRing`'s `active=` keyword, and `SECRET_KEY` as a pydantic field with a
+  default.** Renaming or removing one breaks nodus-sdk (it raises a version-mismatch
+  error). nodus-sdk's own history of importing a name this package never had
+  (`nodus_auth.tokens`) is in `C:\dev\nodus-sdk\CLAUDE.md` and the language repo's
+  `docs/ecosystem/COMPANION_REPOS.md` § nodus-sdk.
+- `C:\dev\claw` (repo `infinityclaw`) imports the **submodules** directly
+  (`nodus_auth.jwt`, `nodus_auth.schemas`, `nodus_auth.keys`), so moving a name between
+  submodules is a break there even if the root still exports it. It pins
+  `nodus-auth>=0.1.0,<0.2`.
+
+## Running and testing
+
+```powershell
+cd C:\dev\nodus-auth
+& "C:/dev/Coding Language/.venv/Scripts/python.exe" -m pytest -q
+& "C:/dev/Coding Language/.venv/Scripts/python.exe" -m ruff check .
+```
+
+The language repo's `.venv` has this package installed editable, with PyJWT and
+`cryptography`. `tests/test_hmac_key_guard.py` imports `cryptography` at module level (it
+builds real RSA/Ed25519 keys), so a venv without the `[dev]` extra fails collection.
+
+**There is no CI in this repo.** A local run is the only check before merge, so run the
+whole suite and ruff.
+
+## Security rules (0.2.0, see CHANGELOG and SECURITY.md)
+
+- **The `PyJWT>=2.15.1` floor is security-relevant. Never lower it.** It excludes fixed
+  advisories (`>=2.14.0` for a DER public key accepted as an HMAC secret, `>=2.15.0` for
+  two more). It has to keep moving as PyJWT publishes fixes. `tests/test_pyjwt_backend.py`
+  asserts the *behaviours* the floor buys, not the version string, so keep it that way.
+- **Do not bring back `python-jose`.** 0.1.x signed with it; it carries a critical
+  advisory with no fixed release. `test_python_jose_is_not_a_dependency` pins this.
+- **The HMAC key guard (`_require_secret_for_hmac`, `InsecureKeyError` in
+  `nodus_auth/jwt.py`) is not redundant with PyJWT's own check. Keep it.** It is
+  structural (an ASN.1 tag plus a self-consistent length) so it needs no `cryptography`;
+  `test_the_guard_does_not_need_cryptography` pins that. A first-byte check alone would
+  refuse legitimate secrets starting with `"0"` (`0x30` is the DER SEQUENCE tag), and the
+  false-positive tests guard that.
+- **Error hierarchy is the contract.** Everything raised is an `AuthError`.
+  `InsecureKeyError` and `TokenCreationError` are deliberately **not** `InvalidTokenError`
+  (that one means 401; these are operator misconfiguration). The hierarchy is asserted
+  explicitly because `pytest.raises` passed either way when it was wrong.
+- **An upstream report to PyJWT (2026-11-04) is private until resolved.** Commit
+  `1dcc5b2` shortened SECURITY.md, CHANGELOG.md and docstrings to say only that it was
+  reported. Do not write the detail into any file, commit, issue or PR here until it is
+  resolved upstream.
+- `bcrypt` stays `<5.0`: passlib 1.7.4 is incompatible with bcrypt 5.x.
+- Vulnerability reports go privately (SECURITY.md), never as a public issue.
+
+## Version: one place
+
+`pyproject.toml` (`version =`). There is no `__version__` and no test pins it. The status
+lines in `README.md` and `llms.txt` name the version as prose; update them at release.
+
+The `.venv` editable install's metadata can lag the checkout: `pip show nodus-auth` there
+reported 0.1.0 (requiring `python-jose`) while `pyproject.toml` says 0.2.0, because the
+editable install predates the bump. The code that runs is the checkout's. Re-run
+`python -m pip install -e . --no-deps` if metadata matters.
+
+## Release
+
+1. `CHANGELOG.md` `[Unreleased]` → `[X.Y.Z] — date`; bump `pyproject.toml`, README and
+   `llms.txt` status lines.
+2. Run the suite and ruff.
+3. PR to `main` and merge it (`main` requires a PR).
+4. Clear `dist/` (it holds older builds), then from a clean tree
+   `python -m build` → `python -m twine check dist/*`.
+5. `python -m twine upload dist/nodus_auth-X.Y.Z*` (account-scoped token in
+   `~/.pypirc`). **Never write a token into any file in any repo.**
+6. Tag `vX.Y.Z` and create the GitHub release **only after** the upload succeeds. (No
+   tags or GitHub releases exist yet; 0.1.0 and 0.2.0 were PyPI-only.)
+7. `pip install nodus-auth==X.Y.Z` in a fresh venv to confirm. PyPI's JSON API and simple
+   index lag for minutes after an upload; that is not a failed upload.
+8. If the release is a security fix, check `C:\dev\nodus-sdk`'s `[auth]` floor and
+   claw's `<0.2` cap: a consumer capped below the fix does not get it.
+
+## Repo mechanics
+
+- Default branch `main`. Branch, PR, the user merges. Commit with the
+  `Co-Authored-By: Claude <model you are running> <noreply@anthropic.com>` trailer.
+- A commit or PR body with `fix`/`close`/`resolve` before `#N` closes issue N on merge,
+  even after "not". Only use them for issues the change resolves.
+- `CHANGELOG.md` entries go in `[Unreleased]` in the same PR as the change.
+- `Session Handoff Summary.md` at the root is gitignored: local notes on where work
+  stopped, never committed.
+- Write files containing backslashes with the editor tools, not shell heredocs.
