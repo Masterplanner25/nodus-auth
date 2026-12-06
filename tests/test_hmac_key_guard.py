@@ -139,6 +139,34 @@ def test_a_der_public_key_is_refused_on_sign(rsa_key):
         create_access_token({"sub": "alice"}, settings=cfg)
 
 
+def test_the_refusal_names_a_secret_maker_that_works_as_given(rsa_key):
+    """#6: the refusal said "see generate_key()", which returns an API-key
+    `(raw_key, key_hash)` pair, not a secret. Follow the hint literally: run the
+    command the message names and sign and verify with what it prints."""
+    import re
+    import subprocess
+    import sys
+
+    cfg = AuthSettings(SECRET_KEY=_der_public(rsa_key).decode("latin-1"),
+                       ALGORITHM="HS256")
+    with pytest.raises(InsecureKeyError) as refused:
+        create_access_token({"sub": "alice"}, settings=cfg)
+    message = str(refused.value)
+    assert "generate_key" not in message
+
+    command = re.search(r'python -c "([^"]+)"', message)
+    assert command, f"the refusal names no command to run: {message}"
+    secret = subprocess.run(
+        [sys.executable, "-c", command.group(1)],
+        capture_output=True, text=True, check=True,
+    ).stdout.strip()
+    assert len(secret.encode()) >= 32, secret
+
+    good = AuthSettings(SECRET_KEY=secret, ALGORITHM="HS256")
+    token = create_access_token({"sub": "alice"}, settings=good)
+    assert decode_access_token(token, settings=good)["sub"] == "alice"
+
+
 def test_the_refusal_is_not_an_invalid_token(rsa_key):
     """It must not be absorbed as 'this key did not verify'.
 

@@ -7,6 +7,17 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- **`InsecureKeyError` and SECURITY.md named `generate_key()` as the way to make
+  an HMAC secret** (#6). `generate_key()` is the API-key generator: it returns
+  `(raw_key, key_hash)`, so passing it as a secret passed a tuple, and using
+  `key_hash`, the value its docstring says to store in a database, would make a
+  stored value the token-signing secret. Both now name
+  `python -c "import secrets; print(secrets.token_urlsafe(32))"`. The 0.2.0 entry
+  below says `generate_key()` "produces random symmetric secrets"; it is left as
+  released, and this corrects it.
+
 ### Docs
 
 - **Why the HMAC key guard is not redundant with PyJWT's is now stated more

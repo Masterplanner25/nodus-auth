@@ -146,8 +146,9 @@ def _require_secret_for_hmac(key: object, algorithm: str) -> None:
             f"key supplied is asymmetric key material (RSA/EC/Ed25519). It would "
             f"be used as the HMAC secret, and a public key is public, so every "
             f"token would be forgeable (CVE-2026-85394 in python-jose, "
-            f"CVE-2026-102271 in PyJWT). Use a random secret for HS* — see "
-            f"generate_key() — or an asymmetric algorithm such as RS256 for a "
+            f"CVE-2026-102271 in PyJWT). Use a random secret for HS* "
+            f"(python -c \"import secrets; print(secrets.token_urlsafe(32))\" "
+            f"prints one) or an asymmetric algorithm such as RS256 for a "
             f"keypair."
         )
 

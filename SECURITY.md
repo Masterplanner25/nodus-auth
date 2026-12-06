@@ -44,8 +44,9 @@
   Reported privately to PyJWT on 2026-11-04. The detail will be recorded here
   once that is resolved; the guard does not depend on the outcome either way.
 
-  **What this means for you.** The default configuration — `HS256` with a shared
-  secret from `generate_key()` — was never exposed, and every decode passes an
+  **What this means for you.** The default configuration — `HS256` with a random
+  shared secret, such as `python -c "import secrets; print(secrets.token_urlsafe(32))"`
+  prints — was never exposed, and every decode passes an
   explicit single-algorithm allowlist, so algorithm substitution and `alg: none`
   are rejected. If you configure an HMAC algorithm, the key must be a secret; if
   you want a keypair, use an asymmetric algorithm such as `RS256`. Supplying a
