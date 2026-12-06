@@ -36,8 +36,19 @@ The language repo's `.venv` has this package installed editable, with PyJWT and
 `cryptography`. `tests/test_hmac_key_guard.py` imports `cryptography` at module level (it
 builds real RSA/Ed25519 keys), so a venv without the `[dev]` extra fails collection.
 
-**There is no CI in this repo.** A local run is the only check before merge, so run the
-whole suite and ruff.
+Run the whole suite and ruff before pushing.
+
+**CI** (`.github/workflows/ci.yml`, since 2026-12-06) runs one job, `test`, on every push
+and PR. It installs `.[dev]` on Python 3.11 (the floor), runs ruff (pinned in CI; its
+rules are stated in `pyproject.toml`, so a newer ruff cannot change the verdict) and
+pytest, and runs pytest again on 3.12. It builds the wheel and sdist, runs
+`twine check`, and installs the wheel with no extras outside the checkout. There it
+checks the names nodus-sdk and claw import (`KeyRing` and `AuthSettings` at the root;
+`nodus_auth.jwt`, `.schemas` and `.keys`), that neither python-jose nor `cryptography`
+is installed, and that a PEM public key is still refused under HS256 without
+`cryptography`. `test` is the required status check on `main`, and the branch must be
+up to date with `main`. The protection applies to admins too. Renaming the job means
+changing the protection rule in the same change.
 
 ## Security rules (0.2.0, see CHANGELOG and SECURITY.md)
 
