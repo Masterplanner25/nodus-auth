@@ -175,8 +175,9 @@ Initial release.
 - **`AuthPrincipal`** — resolved identity with `user_id`, `auth_type`
   (`"jwt"` or `"api_key"`), `scopes` list, and `has_scope(scope)`.
 
-- **`Scopes`** — well-known constants: `MEMORY_READ`, `MEMORY_WRITE`,
-  `FLOW_EXECUTE`, `FLOW_CREATE`, `PLATFORM_ADMIN`.
+- **`Scopes`** — well-known constants: `FLOW_READ`, `FLOW_EXECUTE`,
+  `MEMORY_READ`, `MEMORY_WRITE`, `AGENT_RUN`, `WEBHOOK_MANAGE`,
+  `PLATFORM_ADMIN`, and `ALL`.
 
 - **`LoginRequest` / `RegisterRequest` / `TokenResponse`** — Pydantic v2
   request/response schemas.
@@ -192,4 +193,8 @@ Initial release.
 - **Dependencies:** `python-jose>=3.5.0`, `passlib>=1.7.4`,
   `bcrypt>=4.0.1,<5.0`, `pydantic>=2.0.0`, `pydantic-settings>=2.0.0`.
 
-[0.1.0]: https://github.com/Masterplanner25/nodus-auth/releases/tag/v0.1.0
+No git tags or GitHub releases exist for this package; each version links to
+its PyPI release.
+
+[0.2.0]: https://pypi.org/project/nodus-auth/0.2.0/
+[0.1.0]: https://pypi.org/project/nodus-auth/0.1.0/
