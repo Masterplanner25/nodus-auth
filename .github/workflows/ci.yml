@@ -81,5 +81,7 @@ jobs:
               pass
           else:
               raise AssertionError('a PEM public key was accepted as an HMAC secret')
+          import importlib.resources
+          assert importlib.resources.files('nodus_auth').joinpath('py.typed').is_file(), 'py.typed missing from wheel'
           print('ok', nodus_auth.__file__)
           "
