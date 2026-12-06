@@ -7,6 +7,14 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+---
+
+## [0.2.1] — 2026-12-06
+
+A patch: the `InsecureKeyError` hint (#6), `py.typed`, and packaging metadata. No
+behaviour changes beyond the error message's text. The first release with a git tag
+and a GitHub release; 0.1.0 and 0.2.0 were published to PyPI only.
+
 ### Added
 
 - **`py.typed`**: the package's annotations are visible to type checkers. Every
@@ -219,5 +227,6 @@ Initial release.
 No git tags or GitHub releases exist for this package; each version links to
 its PyPI release.
 
+[0.2.1]: https://github.com/Masterplanner25/nodus-auth/releases/tag/v0.2.1
 [0.2.0]: https://pypi.org/project/nodus-auth/0.2.0/
 [0.1.0]: https://pypi.org/project/nodus-auth/0.1.0/

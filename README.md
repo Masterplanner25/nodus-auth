@@ -6,7 +6,7 @@ principals for AI-native platforms.**
 Standalone auth primitives — no FastAPI required. All core functions work
 with any Python web framework or no framework at all.
 
-> **Status:** v0.2.0 — published on [PyPI](https://pypi.org/project/nodus-auth/).
+> **Status:** v0.2.1 — published on [PyPI](https://pypi.org/project/nodus-auth/).
 >
 > **0.1.x is not supported.** It signed and verified through `python-jose`,
 > which carries an unfixed critical advisory (CVE-2026-85394). 0.2.0 moves to
