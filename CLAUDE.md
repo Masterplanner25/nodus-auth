@@ -95,8 +95,8 @@ editable install predates the bump. The code that runs is the checkout's. Re-run
    `python -m build` → `python -m twine check dist/*`.
 5. `python -m twine upload dist/nodus_auth-X.Y.Z*` (account-scoped token in
    `~/.pypirc`). **Never write a token into any file in any repo.**
-6. Tag `vX.Y.Z` and create the GitHub release **only after** the upload succeeds. (No
-   tags or GitHub releases exist yet; 0.1.0 and 0.2.0 were PyPI-only.)
+6. Tag `vX.Y.Z` and create the GitHub release **only after** the upload succeeds. 0.2.1
+   was the first with a tag and a GitHub release; 0.1.0 and 0.2.0 were PyPI-only.
 7. `pip install nodus-auth==X.Y.Z` in a fresh venv to confirm. PyPI's JSON API and simple
    index lag for minutes after an upload; that is not a failed upload.
 8. If the release is a security fix, check `C:\dev\nodus-sdk`'s `[auth]` floor and
