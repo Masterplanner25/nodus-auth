@@ -9,7 +9,7 @@ SECURITY.md), passlib, bcrypt<5.0, pydantic, pydantic-settings>=2.14.2.
 
 ## Status
 
-v0.2.1 — published on PyPI. All GitHub repos aligned at github.com/Masterplanner25.
+v0.3.0 — published on PyPI. All GitHub repos aligned at github.com/Masterplanner25.
 
 0.2.0 moved the JWT backend from python-jose (critical advisory, no fixed
 release) to PyJWT>=2.15.1, and refuses asymmetric key material under an HMAC
