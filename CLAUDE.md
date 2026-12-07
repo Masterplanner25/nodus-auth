@@ -21,8 +21,8 @@ schemas. Framework-free. Published to **PyPI** as `nodus-auth` (module `nodus_au
   `docs/ecosystem/COMPANION_REPOS.md` § nodus-sdk.
 - `C:\dev\claw` (repo `infinityclaw`) imports the **submodules** directly
   (`nodus_auth.jwt`, `nodus_auth.schemas`, `nodus_auth.keys`), so moving a name between
-  submodules is a break there even if the root still exports it. It pins
-  `nodus-auth>=0.1.0,<0.2`.
+  submodules is a break there even if the root still exports it. It pinned
+  `nodus-auth>=0.1.0,<0.2` until it moved to `>=0.3.0` for bcrypt 5.
 
 ## Running and testing
 
@@ -72,7 +72,15 @@ changing the protection rule in the same change.
   `1dcc5b2` shortened SECURITY.md, CHANGELOG.md and docstrings to say only that it was
   reported. Do not write the detail into any file, commit, issue or PR here until it is
   resolved upstream.
-- `bcrypt` stays `<5.0`: passlib 1.7.4 is incompatible with bcrypt 5.x.
+- **bcrypt has no upper cap since 0.3.0**, and passlib's floor is 1.9.5 (the libpass
+  fork; 1.7.4 cannot drive bcrypt 5). The cap used to block every consumer that needs
+  bcrypt 5 (aindy-runtime 2.44.0 pins `bcrypt==5.1.0`, and claw needs both).
+- **The 72-byte rule: refuse on SET, never on CHECK.** `hash_password` raises
+  `PasswordTooLongError` past 72 UTF-8 bytes; `verify_password` feeds bcrypt the first
+  72 bytes, byte-exact with bcrypt 4's silent truncation. Refusing in `verify_password`
+  would lock out every account whose long password was stored under bcrypt 4.
+  `tests/test_password.py` pins both halves (mutation-checked), and its premise test
+  fails if the installed bcrypt 5 ever stops raising on its own.
 - Vulnerability reports go privately (SECURITY.md), never as a public issue.
 
 ## Version: one place

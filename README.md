@@ -6,7 +6,7 @@ principals for AI-native platforms.**
 Standalone auth primitives — no FastAPI required. All core functions work
 with any Python web framework or no framework at all.
 
-> **Status:** v0.2.1 — published on [PyPI](https://pypi.org/project/nodus-auth/).
+> **Status:** v0.3.0 — published on [PyPI](https://pypi.org/project/nodus-auth/).
 >
 > **0.1.x is not supported.** It signed and verified through `python-jose`,
 > which carries an unfixed critical advisory (CVE-2026-85394). 0.2.0 moves to
@@ -107,6 +107,12 @@ assert verify_password("correct-horse-battery-staple", hashed)
 assert not verify_password("wrong-password", hashed)
 ```
 
+bcrypt reads only the first 72 bytes of a password. `hash_password` refuses a longer
+one with `PasswordTooLongError` (an `AuthError` and a `ValueError`; answer it as a
+validation error). The limit is `MAX_PASSWORD_BYTES` UTF-8 **bytes**, not characters.
+`verify_password` never refuses on length: it compares the first 72 bytes, so a hash
+stored by 0.2.x for a longer password still verifies.
+
 ---
 
 ## API keys
@@ -196,8 +202,8 @@ parse_user_ids([
 | Package | Version | Purpose |
 |---|---|---|
 | `PyJWT` | ≥2.15.1 | JWT encoding/decoding (floor is security-relevant — see SECURITY.md) |
-| `passlib` | ≥1.7.4 | bcrypt password context |
-| `bcrypt` | ≥4.0.1,<5.0 | bcrypt backend (passlib 1.7.4 incompatible with 5.x) |
+| `passlib` | ≥1.9.5 | bcrypt password context (the libpass fork under the original name) |
+| `bcrypt` | ≥4.0.1 | bcrypt backend (4.x and 5.x behave the same through this package) |
 | `pydantic` | ≥2.0.0 | Schemas |
 | `pydantic-settings` | ≥2.14.2 | `AuthSettings` from env vars |
 

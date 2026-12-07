@@ -9,6 +9,34 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [0.3.0] — 2026-12-07
+
+bcrypt 5 support. Until now `bcrypt<5.0` made this package impossible to install
+beside anything that needs bcrypt 5 (aindy-runtime 2.44.0 pins `bcrypt==5.1.0`).
+
+### Changed
+
+- **`hash_password` refuses a password over 72 UTF-8 bytes** with the new
+  `PasswordTooLongError` (an `AuthError`, and a `ValueError`). bcrypt reads only the
+  first 72 bytes: 4.x silently ignored the rest, so two long passwords sharing their
+  first 72 bytes were interchangeable, and bcrypt 5 raises instead. Treat it as a
+  validation error when a password is set. The limit is in bytes: a non-ASCII
+  character takes 2–4.
+- **`verify_password` never refuses on length.** It compares the first 72 bytes,
+  byte for byte what bcrypt 4 hashed, so a hash stored by 0.2.x for a longer password
+  still verifies with the full password. Refusing at verify time would have locked
+  those accounts out.
+- **Dependencies:** `bcrypt>=4.0.1` (the `<5.0` cap is gone) and `passlib>=1.9.5`.
+  passlib 1.9.5 is the libpass fork, published under the original PyPI name; 1.7.4 had
+  been unmaintained since 2020 and cannot drive bcrypt 5. Hashes made under either
+  verify under the other.
+
+### Added
+
+- `MAX_PASSWORD_BYTES` (72) and `PasswordTooLongError`, exported from the package root.
+
+---
+
 ## [0.2.1] — 2026-12-06
 
 A patch: the `InsecureKeyError` hint (#6), `py.typed`, and packaging metadata. No
